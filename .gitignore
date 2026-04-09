@@ -1,0 +1,13 @@
+final_data.csv
+exercise_1
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.dll
+*.csv
+*.h5
+*.pt
+*.pth
+node_modules/
