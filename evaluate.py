@@ -56,9 +56,4 @@ def evaluate_model():
 if __name__ == "__main__":
     evaluate_model()
     
-    print("\n=== Interview-Ready Evaluation Talk ===")
-    print("I evaluated the model using:")
-    print("× F1-score for multi-class classification")
-    print("× Weighted averaging to handle class imbalance")
-    print("× Per-class performance analysis")
-    print("× Validation split for unbiased evaluation")
+    

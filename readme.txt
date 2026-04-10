@@ -1,123 +1,175 @@
-Project: Vehicle View Classification
+Vehicle View Classification Project
 
-=== OVERVIEW ===
-This project classifies vehicle images into 6 view categories using computer vision and deep learning.
+---
 
-=== 1. DATASET PREPARATION ===
-- Used annotated dataset with JSON files containing vehicle part annotations
-- Applied rule-based labeling using semantic cues (headlamp, bumper, taillight, etc.)
-- Classified images into 6 categories: front, front_left, front_right, rear, rear_left, rear_right
-- Handled class imbalance using intelligent mapping from damage locations to vehicle views
+OVERVIEW
+This project classifies vehicle images into 6 categories based on viewing angle:
+front, front_left, front_right, rear, rear_left, rear_right.
 
-=== 2. DATA AUGMENTATION ===
-- Applied normalization (rescaling pixel values to 0-1 range)
-- Used data augmentation: rotation (15 degrees), horizontal flip, zoom (0.1)
-- Target image size: 224x224 pixels for model input
+A CNN model is trained on labeled data and converted into a TFLite model for fast inference.
 
-=== 3. MODEL ARCHITECTURE ===
-- Used CNN architecture with Conv2D + Dense layers
-- Input size: 224x224x3
-- Layers: Conv2D(32) -> MaxPool -> Conv2D(64) -> MaxPool -> Conv2D(128) -> MaxPool -> Flatten -> Dense(128) -> Dropout -> Dense(6)
-- Optimizer: Adam
-- Loss: Categorical Crossentropy
-- Output: 6 classes with softmax activation
+---
 
-=== 4. TRAINING ===
-- Epochs: 5 (quick training for demonstration)
-- Batch size: 32
-- Validation split: 20% with stratification
-- Class weights applied to handle imbalance
-- Early stopping and learning rate reduction callbacks
+DATASET PREPARATION
+The dataset contains images with JSON annotations.
+Labels are generated using vehicle parts such as headlamp, grille, taillight, etc.
 
-=== 5. MODEL CONVERSION ===
-- Converted trained model (.h5) to TFLite format for edge deployment
-- Optimized for mobile/edge devices
-- Reduced model size while maintaining accuracy
+Example logic:
 
-=== 6. INFERENCE ===
-- test_predict.py reads images from test_images/ folder
-- Uses TFLite interpreter for fast inference
-- Outputs predictions in CSV format (predictions.csv)
-- Supports batch processing of multiple images
+* Headlamp + left → front_left
+* Taillight + right → rear_right
 
-=== 7. EVALUATION ===
-- Model evaluated using validation split during training
-- F1-score metric used for multi-class classification
-- Weighted averaging to handle class imbalance
-- Per-class performance analysis available
+This helps convert raw annotations into meaningful classes.
 
-=== SETUP INSTRUCTIONS ===
+---
 
-For New Users Setting Up This Project:
+DATA AUGMENTATION
 
-1. PREREQUISITES:
-   - Python 3.7+
-   - pip package manager
-   - Virtual environment (recommended)
+* Images resized to 224x224
+* Pixel values normalized (0–1)
+* Applied:
 
-2. INITIAL SETUP:
-   ```bash
-   # Create virtual environment
+  * Rotation
+  * Horizontal flip
+  * Zoom
+
+---
+
+MODEL USED
+A CNN (Sequential model) is used:
+
+Conv2D → MaxPooling
+Conv2D → MaxPooling
+Flatten → Dense → Dropout → Dense
+
+* Input: 224x224x3
+* Output: 6 classes (Softmax)
+* Optimizer: Adam
+* Loss: Categorical Crossentropy
+
+---
+
+TRAINING DETAILS
+
+* Epochs: 5
+* Batch size: 32
+* Train/Validation split: 80/20
+* Class weights used to handle imbalance
+
+---
+
+MODEL CONVERSION
+The trained model (.h5) is converted into TFLite format using TensorFlow Lite converter.
+This reduces size and makes it suitable for fast inference.
+
+---
+
+INFERENCE PIPELINE
+test_predict.py:
+
+* Reads images from test_images/
+* Preprocesses images
+* Uses TFLite model for prediction
+* Outputs results in predictions.csv
+
+---
+
+DELIVERABLES INCLUDED
+
+1. Inference pipeline:
+
+   * test_predict.py
+   * model.tflite
+
+2. Training & preprocessing:
+
+   * colab_file.ipynb
+   * clean_data generation code
+
+3. Logs:
+
+   * Training outputs (screenshots from Colab)
+
+4. Final Output 
+
+   * predictions.csv
+
+4. Documentation:
+
+   * This readme.txt file
+
+---
+
+MODEL FILES
+
+Due to large file size, model files are not included in the repository.
+
+Download here:
+final_data.csv: https://drive.google.com/file/d/1kEGEOleqNxRvH13YaHwjOvGOsd05Vau7/view?usp=sharing
+model.h5: https://drive.google.com/file/d/1kEGEOleqNxRvH13YaHwjOvGOsd05Vau7/view?usp=sharing
+model.tflite: https://drive.google.com/file/d/1Vyjnfk0lau2qsrFqoq8kBym32B2WuqVj/view?usp=sharing
+
+---
+
+SETUP INSTRUCTIONS (FIRST TIME)
+
+1. Create virtual environment
    python -m venv venv
-   
-   # Activate (Windows)
-   venv\Scripts\Activate
-   
-   # Install dependencies
+
+2. Activate environment
+   Windows:
+   .\venv\Scripts\activate
+
+3. Install dependencies
    pip install tensorflow pandas scikit-learn opencv-python
-   ```
 
-3. PROJECT FILES NEEDED:
-   - model.h5 (trained model from Colab)
-   - final_data.csv (prepared dataset)
-   - test_images/ folder with sample images
+4. Place required files:
 
-4. CONVERSION TO TFLITE:
-   ```bash
-   python convert_to_tflite.py
-   ```
-   This creates model.tflite for deployment
+* model.tflite
+* test_images folder
 
-5. RUNNING INFERENCE:
-   ```bash
+---
+
+HOW TO RUN (EVERY TIME)
+
+1. Activate environment
+   .\venv\Scripts\activate
+
+2. Add test images into test_images/
+
+3. Run prediction
    python test_predict.py
-   ```
-   This generates predictions.csv with results
 
-6. EVALUATION:
-   ```bash
-   python evaluate.py
-   ```
-   Shows F1 scores and classification metrics
+4. Check output
+   predictions.csv
 
-=== DAILY USAGE ===
+---
 
-To Run and See Output Every Time:
+IMPORTANT NOTE
 
-1. QUICK INFERENCE:
-   - Place new images in test_images/ folder
-   - Run: python test_predict.py
-   - Check predictions.csv for results
+The evaluator must be able to run test_predict.py directly.
+Ensure:
 
-2. BATCH PROCESSING:
-   - Add multiple images to test_images/
-   - Script processes all automatically
-   - Results saved in CSV format
+* model.tflite is present
+* test_images folder exists
 
-3. MONITORING:
-   - Check console output for confidence scores
-   - Review predictions.csv for all results
-   - Use evaluate.py for performance metrics
+---
 
-=== FINAL NOTES ===
-- Project handles class imbalance effectively
-- Uses professional rule-based labeling approach
-- Ready for production deployment with TFLite
-- Includes comprehensive evaluation metrics
-- Suitable for edge/mobile deployment
+PROJECT FILE STRUCTURE
 
-=== INTERVIEW HIGHLIGHTS ===
-- "I designed a rule-based labeling system using semantic cues from vehicle parts"
-- "Handled class imbalance using weighted loss and data augmentation"
-- "Converted to TFLite for efficient edge deployment"
-- "Achieved good F1 scores across all 6 vehicle view classes"
+* colab_file.ipynb → training
+* test_predict.py → inference
+* convert_to_tflite.py → conversion
+* evaluate.py → evaluation
+* final_data.csv → dataset
+* test_images/ → test inputs
+* predictions.csv → output
+
+---
+
+FINAL NOTE
+
+This project focuses on solving class imbalance and building a deployable model using TFLite.
+It is designed to work on real-world vehicle images efficiently.
+
+---

@@ -1,13 +1,18 @@
-final_data.csv
-exercise_1
-venv/
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+
+# Virtual env
+venv/
+
+# System files
 *.dll
-*.csv
+
+# Ignore large ML models
 *.h5
-*.pt
-*.pth
+*.tflite
+
+# Node (optional)
 node_modules/
